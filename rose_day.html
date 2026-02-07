@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rose Day - Prachii</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Poppins:wght@300;400&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-gold: #ffb7b2;
+            --deep-crimson: #6a040f;
+            --glass-surface: rgba(255, 255, 255, 0.08);
+            --accent-glow: rgba(255, 183, 178, 0.2);
+        }
+
+        /* Global Reset: Strictly Rectangular */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0 !important; 
+        }
+
+        body {
+            background: radial-gradient(circle at center, #ff4d6d 0%, #3a0614 100%);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            /* MOVED TO TOP */
+            align-items: flex-start; 
+            padding-top: 60px; 
+            color: white;
+        }
+
+        /* Ambient background focus */
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.6) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- Falling Petals --- */
+        .petal {
+            position: fixed;
+            top: -10%;
+            background: linear-gradient(to bottom right, #ff758f, #c9184a);
+            border-radius: 150% 0 150% 0 !important; /* Petals keep organic shape */
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(720deg) translateX(80px); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 95%;
+            /* WIDER CONTAINER */
+            max-width: 650px; 
+        }
+
+        /* --- THE PROFESSIONAL CARD --- */
+        .card {
+            background: var(--glass-surface);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 60px 50px;
+            text-align: center;
+            box-shadow: 0 0 45px var(--accent-glow), inset 0 0 1px rgba(255,255,255,0.2);
+            border: none;
+            position: relative;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* Decorative horizontal accents */
+        .card::before, .card::after {
+            content: '';
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rose-gold), transparent);
+        }
+        .card::before { top: 30px; }
+        .card::after { bottom: 30px; }
+
+        #page1 { 
+            z-index: 12;
+            max-width: 420px; /* Envelope remains sleek */
+            margin: 0 auto;
+        }
+
+        #page2 { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            opacity: 0; 
+            visibility: hidden;
+            transform: translateY(20px);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--rose-gold);
+            font-size: 2rem;
+            margin-bottom: 25px;
+            letter-spacing: 4px;
+            font-weight: 400;
+        }
+
+        .rose-display {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .custom-img {
+            width: 100%;
+            max-width: 280px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .btn-action {
+            background: transparent;
+            color: var(--rose-gold);
+            border: 1px solid var(--rose-gold);
+            padding: 15px 45px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.4s;
+        }
+
+        .btn-action:hover {
+            background: var(--rose-gold);
+            color: var(--deep-crimson);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .message-content {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #efefef;
+            margin-top: 10px;
+            font-weight: 300;
+            letter-spacing: 0.8px;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        .fade-out { opacity: 0 !important; transform: translateY(-20px) !important; visibility: hidden; }
+        .fade-in { opacity: 1 !important; transform: translateY(0) !important; visibility: visible !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="page1" class="card">
+            <h1 style="font-size: 1.6rem;">Special Delivery</h1>
+            <p style="margin-bottom: 40px; font-weight: 300; letter-spacing: 1px;">To <strong>Prachii</strong>,<br>A digital bloom for a special person.</p>
+            <button class="btn-action" onclick="openWish()">Initialize Reveal</button>
+        </div>
+
+        <div id="page2" class="card">
+            <div class="rose-display">
+                <img src="rose1.png" alt="Rose" class="custom-img">
+            </div>
+            <h1>Happy Rose Day</h1>
+            <div class="message-content" id="typewriter"></div>
+        </div>
+    </div>
+
+    <script>
+        // Start petals immediately for ambiance
+        document.addEventListener('DOMContentLoaded', () => {
+            setInterval(createPetal, 450);
+        });
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            const size = Math.random() * 12 + 8 + 'px';
+            petal.style.width = size;
+            petal.style.height = size;
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animation = `fall ${Math.random() * 5 + 5}s linear forwards`;
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 10000);
+        }
+
+        function openWish() {
+            document.getElementById('page1').classList.add('fade-out');
+            document.getElementById('page2').classList.add('fade-in');
+            setTimeout(startTypewriter, 1000);
+        }
+
+        const message = "This rose is a small reminder of something much bigger: how you quietly make my world brighter just by being you. Happy Rose Day, my favorite person.";
+        let charIndex = 0;
+
+        function startTypewriter() {
+            if (charIndex < message.length) {
+                document.getElementById("typewriter").innerHTML += message.charAt(charIndex);
+                charIndex++;
+                setTimeout(startTypewriter, 40);
+            }
+        }
+    </script>
+</body>
+</html>
